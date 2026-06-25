@@ -1,66 +1,155 @@
 {% extends "base.html" %}
 
 {% block page_title %}Novo Pedido{% endblock %}
-{% block page_title_jp %}注文作成{% endblock %}
+{% block page_title_jp %}注文登録{% endblock %}
 
 {% block topbar_actions %}
     <a href="/pedidos" class="btn btn-secondary">
-        <i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar
+        <i class="ti ti-clipboard-list" aria-hidden="true"></i>
+        Ver pedidos
     </a>
 {% endblock %}
 
 {% block conteudo %}
+    <div class="section-label">Pedidos</div>
 
-<div class="section-label mb-2">Registrar pedido 　注文登録</div>
+    {% if erro %}
+        <div class="alert danger">
+            <i class="ti ti-alert-circle" aria-hidden="true"></i>
+            <span>{{ erro }}</span>
+        </div>
+    {% endif %}
 
-{% if erro %}
-<div class="alert danger mb-2">
-    <i class="ti ti-alert-triangle" aria-hidden="true"></i>
-    <span>{{ erro }}</span>
-</div>
-{% endif %}
+    <div class="panel">
+        <div class="panel-title">
+            <span>Registrar pedido</span>
+            <span class="panel-title-jp">注文</span>
+        </div>
 
-<div class="panel">
-    <div class="panel-title">
-        Dados do Pedido
-        <span class="panel-title-jp">注文情報</span>
+        <form method="post">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="mesa">Mesa do cliente</label>
+                    <input
+                        type="number"
+                        id="mesa"
+                        name="mesa"
+                        min="1"
+                        value="{{ mesa or '' }}"
+                        placeholder="Ex: 5"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div id="itens-pedido">
+                <div class="form-grid item-pedido">
+                    <div class="form-group">
+                        <label for="produto_id_1">Produto</label>
+                        <select id="produto_id_1" name="produto_id" required>
+                            <option value="">Selecione um produto</option>
+                            {% for produto in produtos %}
+                                <option value="{{ produto[0] }}">
+                                    {{ produto[1] }} - estoque: {{ produto[2] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantidade_1">Quantidade</label>
+                        <input
+                            type="number"
+                            id="quantidade_1"
+                            name="quantidade"
+                            min="1"
+                            placeholder="Ex: 2"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button type="button" class="btn btn-ghost remover-item" style="display: none;">
+                            <i class="ti ti-trash" aria-hidden="true"></i>
+                            Remover
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-1 mb-2">
+                <button type="button" class="btn btn-secondary" id="adicionar-item">
+                    <i class="ti ti-plus" aria-hidden="true"></i>
+                    Adicionar item
+                </button>
+            </div>
+
+            <template id="modelo-item-pedido">
+                <div class="form-group">
+                    <label>Produto</label>
+                    <select name="produto_id" required>
+                        <option value="">Selecione um produto</option>
+                        {% for produto in produtos %}
+                            <option value="{{ produto[0] }}">
+                                {{ produto[1] }} - estoque: {{ produto[2] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Quantidade</label>
+                    <input
+                        type="number"
+                        name="quantidade"
+                        min="1"
+                        placeholder="Ex: 2"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button type="button" class="btn btn-ghost remover-item">
+                        <i class="ti ti-trash" aria-hidden="true"></i>
+                        Remover
+                    </button>
+                </div>
+            </template>
+
+            <div class="flex gap-1">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-shopping-cart-plus" aria-hidden="true"></i>
+                    Registrar pedido
+                </button>
+                <a href="/pedidos" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </div>
+        </form>
     </div>
 
-    <form method="POST" action="/novo-pedido">
-        <div class="form-grid mb-3">
-            <div class="form-group" style="grid-column: span 2;">
-                <label for="produto_id">Produto</label>
-                <select id="produto_id" name="produto_id" required>
-                    <option value="" disabled selected>Selecione um produto...</option>
-                    {% for produto in produtos %}
-                    {# SELECT id, nome, estoque FROM produtos WHERE estoque > 0 #}
-                    <option value="{{ produto[0] }}">
-                        {{ produto[1] }} — {{ produto[2] }} un. disponíveis
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="quantidade">Quantidade</label>
-                <input type="number" id="quantidade" name="quantidade"
-                       min="1" placeholder="1" required>
-            </div>
-        </div>
+    <script>
+        const itensPedido = document.getElementById("itens-pedido");
+        const modeloItemPedido = document.getElementById("modelo-item-pedido");
+        const adicionarItem = document.getElementById("adicionar-item");
 
-        {% if not produtos %}
-        <div class="alert warning mb-3">
-            <i class="ti ti-alert-triangle" aria-hidden="true"></i>
-            <span>Nenhum produto com estoque disponível. <a href="/cadastrar-produto" style="color:#c0392b; font-weight:500;">Cadastre um produto</a> antes de criar pedidos.</span>
-        </div>
-        {% endif %}
+        adicionarItem.addEventListener("click", () => {
+            const linha = document.createElement("div");
+            linha.className = "form-grid item-pedido";
+            linha.innerHTML = modeloItemPedido.innerHTML;
+            itensPedido.appendChild(linha);
+        });
 
-        <div class="flex gap-1">
-            <button type="submit" class="btn btn-primary" {{ 'disabled' if not produtos }}>
-                <i class="ti ti-check" aria-hidden="true"></i> Confirmar Pedido
-            </button>
-            <a href="/pedidos" class="btn btn-secondary">Cancelar</a>
-        </div>
-    </form>
-</div>
+        itensPedido.addEventListener("click", (event) => {
+            const botao = event.target.closest(".remover-item");
+            if (!botao) return;
 
+            const linha = botao.closest(".item-pedido");
+            if (linha) {
+                linha.remove();
+            }
+        });
+    </script>
 {% endblock %}

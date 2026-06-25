@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block page_title %}Ranking de Vendas{% endblock %}
+{% block page_title_jp %}売上ランキング{% endblock %}
+
+{% block topbar_actions %}
+    <a href="/novo-pedido" class="btn btn-primary">
+        <i class="ti ti-shopping-cart-plus" aria-hidden="true"></i>
+        Novo pedido
+    </a>
+{% endblock %}
+
+{% block conteudo %}
+    <div class="section-label">Desempenho de vendas</div>
+
+    <div class="cards-grid">
+        <div class="metric-card" data-jp="品">
+            <div class="metric-label">Itens vendidos</div>
+            <div class="metric-value">{{ total_itens }}</div>
+            <div class="metric-delta up">
+                <i class="ti ti-shopping-bag" aria-hidden="true"></i>
+                Total registrado
+            </div>
+        </div>
+
+        <div class="metric-card accent" data-jp="売">
+            <div class="metric-label">Receita total</div>
+            <div class="metric-value">R$ {{ "%.2f"|format(total_receita) }}</div>
+            <div class="metric-delta">
+                <i class="ti ti-cash" aria-hidden="true"></i>
+                Pedidos pagos
+            </div>
+        </div>
+
+        <div class="metric-card" data-jp="順">
+            <div class="metric-label">Produtos no ranking</div>
+            <div class="metric-value">{{ produtos_vendidos }}</div>
+            <div class="metric-delta up">
+                <i class="ti ti-trophy" aria-hidden="true"></i>
+                Com vendas
+            </div>
+        </div>
+    </div>
+
+    <div class="data-table-wrap">
+        <div class="data-table-header">
+            <span class="table-title">Produtos mais vendidos</span>
+            <a href="/pedidos" class="table-action">Ver pedidos</a>
+        </div>
+
+        {% if ranking %}
+            <table class="sushi-table">
+                <thead>
+                    <tr>
+                        <th>Posicao</th>
+                        <th>Produto</th>
+                        <th>Qtd. vendida</th>
+                        <th>Faturamento</th>
+                        <th>Pedidos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in ranking %}
+                        <tr>
+                            <td>#{{ loop.index }}</td>
+                            <td>{{ item[0] }}</td>
+                            <td>{{ item[1] }}</td>
+                            <td>R$ {{ "%.2f"|format(item[2]) }}</td>
+                            <td>{{ item[3] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <i class="ti ti-trophy" aria-hidden="true"></i>
+                Nenhuma venda registrada para montar o ranking.
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

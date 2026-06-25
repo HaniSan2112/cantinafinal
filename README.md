@@ -439,3 +439,5 @@ form button { margin-top: 1.5rem; }
 ---
 
 *Qualifica DF · 2026 · Programador de Sistemas*
+#   c a n t i n a f i n a l  
+ 

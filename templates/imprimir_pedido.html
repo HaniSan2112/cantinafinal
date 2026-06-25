@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imprimir Pedido {{ codigo }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #111;
+            margin: 0;
+            padding: 24px;
+            background: #fff;
+        }
+        .comanda {
+            max-width: 360px;
+            margin: 0 auto;
+        }
+        .topo {
+            text-align: center;
+            border-bottom: 1px dashed #999;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+        h1 {
+            font-size: 20px;
+            margin: 0 0 4px;
+        }
+        .info {
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+        th, td {
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            padding: 7px 0;
+            font-size: 13px;
+        }
+        th:last-child,
+        td:last-child {
+            text-align: right;
+        }
+        .total {
+            border-top: 1px dashed #999;
+            margin-top: 12px;
+            padding-top: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+        .acoes {
+            margin-top: 20px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+        button, a {
+            border: 1px solid #ccc;
+            background: #fff;
+            color: #111;
+            padding: 8px 12px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        @media print {
+            .acoes {
+                display: none;
+            }
+            body {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="comanda">
+        <div class="topo">
+            <h1>Sushi Digital</h1>
+            <div>Pedido {{ codigo }}</div>
+        </div>
+
+        <div class="info">
+            <div><strong>Mesa:</strong> {{ mesa or '-' }}</div>
+            <div><strong>Data:</strong> {{ data_pedido }}</div>
+            <div><strong>Status:</strong> {{ status }}</div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qtd.</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in itens %}
+                    <tr>
+                        <td>{{ item[2] }}</td>
+                        <td>{{ item[3] }}</td>
+                        <td>R$ {{ "%.2f"|format(item[4]) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="info">
+            <strong>Quantidade total:</strong> {{ quantidade_total }}
+        </div>
+
+        <div class="total">
+            <span>Total</span>
+            <span>R$ {{ "%.2f"|format(total_pedido) }}</span>
+        </div>
+
+        <div class="acoes">
+            <button onclick="window.print()">Imprimir</button>
+            <a href="/pedidos">Voltar</a>
+        </div>
+    </div>
+</body>
+</html>

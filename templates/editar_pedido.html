@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block page_title %}Editar Pedido{% endblock %}
+{% block page_title_jp %}注文編集{% endblock %}
+
+{% block topbar_actions %}
+    <a href="/pedidos" class="btn btn-secondary">
+        <i class="ti ti-clipboard-list" aria-hidden="true"></i>
+        Ver pedidos
+    </a>
+{% endblock %}
+
+{% block conteudo %}
+    <div class="section-label">Pedidos</div>
+
+    {% if erro %}
+        <div class="alert danger">
+            <i class="ti ti-alert-circle" aria-hidden="true"></i>
+            <span>{{ erro }}</span>
+        </div>
+    {% endif %}
+
+    <div class="panel">
+        <div class="panel-title">
+            <span>Editar pedido #{{ pedido[0] }}</span>
+            <span class="panel-title-jp">注文</span>
+        </div>
+
+        <form method="post">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="mesa">Mesa do cliente</label>
+                    <input
+                        type="number"
+                        id="mesa"
+                        name="mesa"
+                        min="1"
+                        value="{{ pedido[1] or '' }}"
+                        placeholder="Ex: 5"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="produto_id">Produto</label>
+                    <select id="produto_id" name="produto_id" required>
+                        {% for produto in produtos %}
+                            <option value="{{ produto[0] }}" {{ 'selected' if produto[0] == pedido[2] }}>
+                                {{ produto[1] }} - estoque: {{ produto[2] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantidade">Quantidade</label>
+                    <input
+                        type="number"
+                        id="quantidade"
+                        name="quantidade"
+                        min="1"
+                        value="{{ pedido[3] }}"
+                        placeholder="Ex: 2"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="flex gap-1">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-device-floppy" aria-hidden="true"></i>
+                    Salvar alteracoes
+                </button>
+                <a href="/pedidos" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+{% endblock %}
